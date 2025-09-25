@@ -1,6 +1,10 @@
-import Link from "next/link"
+'use client'
+import Link from 'next/link'
+import { useSession, signIn, signOut } from 'next-auth/react'
 
 export default function Header() {
+  const { data: session } = useSession()
+
   return (
     <header className="bg-white shadow-lg py-4 px-6 flex items-center justify-between sticky top-0 z-50">
       <div className="flex items-center">
@@ -36,9 +40,26 @@ export default function Header() {
           Contact
         </Link>
       </nav>
-      <button className="bg-[var(--coral-accent)] hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-all">
-        Login
-      </button>
+      <div>
+        {session ? (
+          <div className="flex items-center space-x-4">
+            <img src={session.user.image} alt={session.user.name} className="w-10 h-10 rounded-full" />
+            <button
+              onClick={() => signOut()}
+              className="bg-[var(--coral-accent)] hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-all"
+            >
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => signIn('google')}
+            className="bg-[var(--coral-accent)] hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-all"
+          >
+            Sign in
+          </button>
+        )}
+      </div>
     </header>
   )
 }
